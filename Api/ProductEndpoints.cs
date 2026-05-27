@@ -3,6 +3,8 @@ using CavagnaDemo.Services;
 
 namespace CavagnaDemo.Api;
 
+public record LowStockItem(int Id, string Codice, string Nome, int Stock, string Categoria);
+
 public static class ProductEndpoints
 {
     public static void MapProductEndpoints(this WebApplication app)
@@ -25,6 +27,19 @@ public static class ProductEndpoints
         {
             var list = await svc.LoadActiveProducts();
             return Results.Ok(list);
+        });
+
+        group.MapGet("/low-stock", async (ProductService svc, int threshold = 10) =>
+        {
+            if (threshold <= 0)
+                return Results.BadRequest("threshold deve essere maggiore di zero");
+            if (threshold > 1000)
+                return Results.BadRequest("threshold non può superare 1000");
+
+            var items = await svc.GetLowStockProducts(threshold);
+            var dto = items.Select(p => new LowStockItem(p.Id, p.Codice, p.Nome, p.Stock, p.Category?.Name ?? ""))
+                           .ToList();
+            return Results.Ok(dto);
         });
 
         group.MapGet("/search", async (string q, ProductService svc) =>

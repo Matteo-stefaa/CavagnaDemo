@@ -28,15 +28,11 @@ public class ProductService
         return await _db.Products.Where(p => p.Attivo).ToListAsync();
     }
 
-    public List<Product> GetProductsForQuote(List<int> productIds)
+    public async Task<List<Product>> GetProductsForQuote(List<int> productIds)
     {
-        var result = new List<Product>();
-        foreach (var id in productIds)
-        {
-            var p = _db.Products.Find(id);
-            if (p != null) result.Add(p);
-        }
-        return result;
+        return await _db.Products
+            .Where(p => productIds.Contains(p.Id) && p.Attivo)
+            .ToListAsync();
     }
 
     public bool CheckStockForOrder(int productId, int requestedQty)
@@ -80,6 +76,15 @@ public class ProductService
     {
         return await _db.Products
             .Where(p => p.Nome.Contains(query))
+            .ToListAsync();
+    }
+
+    public async Task<List<Product>> GetLowStockProducts(int threshold)
+    {
+        return await _db.Products
+            .Include(p => p.Category)
+            .Where(p => p.Attivo && p.Stock < threshold)
+            .OrderBy(p => p.Stock)
             .ToListAsync();
     }
 }
