@@ -25,7 +25,7 @@ public static class OrderEndpoints
             var items = new List<OrderItem>();
             foreach (var line in req.Items)
             {
-                var p = productSvc.RetrieveById(line.ProductId);
+                var p = await productSvc.GetByIdAsync(line.ProductId);
                 if (p == null) return Results.BadRequest($"Prodotto {line.ProductId} non trovato");
                 items.Add(new OrderItem
                 {

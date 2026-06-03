@@ -39,9 +39,9 @@ public class ProductsController : Controller
         return View(vm);
     }
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var p = _service.RetrieveById(id);
+        var p = await _service.GetByIdAsync(id);
         if (p == null) return NotFound();
         return View(p);
     }

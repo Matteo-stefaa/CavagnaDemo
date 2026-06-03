@@ -18,14 +18,19 @@ public class ProductService
         return await _db.Products.Include(p => p.Category).ToListAsync();
     }
 
-    public Product? RetrieveById(int id)
+    public async Task<Product?> GetByIdAsync(int id)
     {
-        return _db.Products.Include(p => p.Category).FirstOrDefault(p => p.Id == id);
+        return await _db.Products
+            .Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public async Task<List<Product>> LoadActiveProducts()
+    public async Task<List<Product>> GetActiveProductsAsync()
     {
-        return await _db.Products.Where(p => p.Attivo).ToListAsync();
+        return await _db.Products
+            .Include(p => p.Category)
+            .Where(p => p.Attivo)
+            .ToListAsync();
     }
 
     public async Task<List<Product>> GetProductsForQuote(List<int> productIds)
@@ -35,9 +40,9 @@ public class ProductService
             .ToListAsync();
     }
 
-    public bool CheckStockForOrder(int productId, int requestedQty)
+    public async Task<bool> CheckStockForOrderAsync(int productId, int requestedQty)
     {
-        var product = _db.Products.Find(productId);
+        var product = await _db.Products.FindAsync(productId);
         if (product == null) return false;
         return product.Stock >= requestedQty;
     }
@@ -51,16 +56,12 @@ public class ProductService
 
     public async Task<bool> UpdateProduct(Product product)
     {
-        try
-        {
-            _db.Products.Update(product);
-            await _db.SaveChangesAsync();
-            return true;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
+        var exists = await _db.Products.AnyAsync(p => p.Id == product.Id);
+        if (!exists) return false;
+
+        _db.Products.Update(product);
+        await _db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<bool> DeleteProduct(int id)
@@ -74,8 +75,10 @@ public class ProductService
 
     public async Task<List<Product>> SearchByName(string query)
     {
+        if (string.IsNullOrWhiteSpace(query)) return [];
+        var q = query.ToLower();
         return await _db.Products
-            .Where(p => p.Nome.Contains(query))
+            .Where(p => p.Nome.ToLower().Contains(q))
             .ToListAsync();
     }
 

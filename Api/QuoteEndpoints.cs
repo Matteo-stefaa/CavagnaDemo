@@ -29,7 +29,7 @@ public static class QuoteEndpoints
             var righe = new List<QuoteItem>();
             foreach (var r in req.Righe)
             {
-                var product = productSvc.RetrieveById(r.ProductId);
+                var product = await productSvc.GetByIdAsync(r.ProductId);
                 righe.Add(new QuoteItem
                 {
                     ProductId = r.ProductId,

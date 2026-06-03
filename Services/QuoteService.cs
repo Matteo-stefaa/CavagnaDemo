@@ -54,7 +54,7 @@ public class QuoteService
         var scontoTotalePercentuale = quote.ScontoTotale;
 
         var totaleConSconto = totaleRighe - (totaleRighe * scontoTotalePercentuale / 100m);
-        quote.Totale = totaleConSconto * 1.20m;
+        quote.Totale = PricingHelper.AddVat(totaleConSconto);
 
         _db.Quotes.Add(quote);
         await _db.SaveChangesAsync();
