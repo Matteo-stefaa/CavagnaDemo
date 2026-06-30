@@ -31,12 +31,12 @@ public static class CategoryEndpoints
             return c is null
                 ? Results.NotFound()
                 : Results.Ok(new
-            {
-                c.Id,
-                c.Name,
-                c.Description,
-                Products = c.Products.Select(p => new { p.Id, p.Codice, p.Nome, p.Attivo })
-            });
+                {
+                    c.Id,
+                    c.Name,
+                    c.Description,
+                    Products = c.Products.Select(p => new { p.Id, p.Codice, p.Nome, p.Attivo })
+                });
         });
 
         group.MapPost("/", async (CreateCategoryRequest req, CategoryService svc) =>
