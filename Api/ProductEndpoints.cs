@@ -53,16 +53,16 @@ public static class ProductEndpoints
             return p is null
                 ? Results.NotFound()
                 : Results.Ok(new
-            {
-                p.Id,
-                p.Codice,
-                p.Nome,
-                p.Descrizione,
-                p.Prezzo,
-                p.Stock,
-                p.Attivo,
-                Categoria = p.Category?.Name ?? ""
-            });
+                {
+                    p.Id,
+                    p.Codice,
+                    p.Nome,
+                    p.Descrizione,
+                    p.Prezzo,
+                    p.Stock,
+                    p.Attivo,
+                    Categoria = p.Category?.Name ?? ""
+                });
         });
 
         group.MapGet("/active", async (ProductService svc) =>
