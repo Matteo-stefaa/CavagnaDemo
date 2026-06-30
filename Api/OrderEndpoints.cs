@@ -26,7 +26,11 @@ public static class OrderEndpoints
             foreach (var line in req.Items)
             {
                 var p = await productSvc.GetByIdAsync(line.ProductId);
-                if (p == null) return Results.BadRequest($"Prodotto {line.ProductId} non trovato");
+                if (p == null)
+                {
+                    return Results.BadRequest($"Prodotto {line.ProductId} non trovato");
+                }
+
                 items.Add(new OrderItem
                 {
                     ProductId = line.ProductId,
@@ -35,6 +39,7 @@ public static class OrderEndpoints
                     Discount = line.Discount ?? 0
                 });
             }
+
             var order = await svc.CreateOrder(req.CustomerId, items, req.ShippingAddress);
             return Results.Created($"/api/orders/{order.Id}", order);
         });

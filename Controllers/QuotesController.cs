@@ -21,7 +21,6 @@ public class QuotesController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var q = await _service.OttieniPreventivo(id);
-        if (q == null) return NotFound();
-        return View(q);
+        return q == null ? NotFound() : View(q);
     }
 }

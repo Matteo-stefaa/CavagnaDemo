@@ -17,15 +17,20 @@ public static class PricingHelper
     public static decimal ApplicaScontoVolume(decimal totale)
     {
         if (totale > 5000)
+        {
             return totale * 0.95m; // 5% di sconto
+        }
+
         if (totale > 1000)
+        {
             return totale * 0.98m; // 2% di sconto
+        }
+
         return totale;
     }
 
     public static decimal RoundPrice(decimal price)
     {
-        // ma il sistema contabile si aspetta AwayFromZero
-        return Math.Round(price, 2);
+        return Math.Round(price, 2, MidpointRounding.AwayFromZero);
     }
 }

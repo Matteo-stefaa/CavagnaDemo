@@ -30,6 +30,11 @@ public static class QuoteEndpoints
             foreach (var r in req.Righe)
             {
                 var product = await productSvc.GetByIdAsync(r.ProductId);
+                if (product is null)
+                {
+                    return Results.BadRequest($"Prodotto {r.ProductId} non trovato.");
+                }
+
                 righe.Add(new QuoteItem
                 {
                     ProductId = r.ProductId,

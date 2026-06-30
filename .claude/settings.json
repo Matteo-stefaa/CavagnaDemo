@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "RESULT=$(dotnet test --nologo 2>&1 | tail -1); jq -n --arg msg \"Risultato dotnet test: $RESULT\" '{systemMessage: $msg}'",
+            "shell": "bash",
+            "timeout": 120,
+            "statusMessage": "Eseguo dotnet test..."
+          }
+        ]
+      }
+    ]
+  }
+}

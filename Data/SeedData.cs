@@ -6,9 +6,12 @@ public static class SeedData
 {
     public static void Initialize(CavagnaDbContext db)
     {
-        if (db.Products.Any()) return;
+        if (db.Products.Any())
+        {
+            return;
+        }
 
-        var cats = new[]
+        var cats = new[ ]
         {
             new Category { Name = "Regolatori di pressione", Description = "Regolatori per gas tecnici e GPL" },
             new Category { Name = "Valvole", Description = "Valvole industriali per gas" },
@@ -40,7 +43,7 @@ public static class SeedData
         db.Products.AddRange(products);
         db.SaveChanges();
 
-        var customers = new[]
+        var customers = new[ ]
         {
             new Customer { RagioneSociale = "Officina Rossi SRL", PartitaIVA = "01234567890", Email = "info@officinarossi.it", Telefono = "0331123456", Indirizzo = "Via Garibaldi 12", Citta = "Busto Arsizio", CAP = "21052", Nazione = "Italia" },
             new Customer { RagioneSociale = "GasTech SpA", PartitaIVA = "09876543210", Email = "ordini@gastech.com", Telefono = "0264789123", Indirizzo = "Via Industriale 45", Citta = "Milano", CAP = "20100", Nazione = "Italia" },

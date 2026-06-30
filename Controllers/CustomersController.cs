@@ -21,7 +21,6 @@ public class CustomersController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var c = await _service.GetByIdAsync(id);
-        if (c == null) return NotFound();
-        return View(c);
+        return c == null ? NotFound() : View(c);
     }
 }

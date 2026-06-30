@@ -16,6 +16,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<QuoteService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<CategoryService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
@@ -44,6 +45,7 @@ app.UseRouting();
 app.MapProductEndpoints();
 app.MapQuoteEndpoints();
 app.MapOrderEndpoints();
+app.MapCategoryEndpoints();
 
 // MVC
 app.MapControllerRoute(

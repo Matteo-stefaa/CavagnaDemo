@@ -43,8 +43,7 @@ public class ProductService
     public async Task<bool> CheckStockForOrderAsync(int productId, int requestedQty)
     {
         var product = await _db.Products.FindAsync(productId);
-        if (product == null) return false;
-        return product.Stock >= requestedQty;
+        return product == null ? false : product.Stock >= requestedQty;
     }
 
     public async Task<Product> CreateProduct(Product product)
@@ -56,18 +55,18 @@ public class ProductService
 
     public async Task<bool> UpdateProduct(Product product)
     {
-        var exists = await _db.Products.AnyAsync(p => p.Id == product.Id);
-        if (!exists) return false;
-
         _db.Products.Update(product);
-        await _db.SaveChangesAsync();
-        return true;
+        return await _db.SaveChangesAsync() > 0;
     }
 
     public async Task<bool> DeleteProduct(int id)
     {
         var product = await _db.Products.FindAsync(id);
-        if (product == null) return false;
+        if (product == null)
+        {
+            return false;
+        }
+
         _db.Products.Remove(product);
         await _db.SaveChangesAsync();
         return true;
@@ -75,10 +74,10 @@ public class ProductService
 
     public async Task<List<Product>> SearchByName(string query)
     {
-        if (string.IsNullOrWhiteSpace(query)) return [];
-        var q = query.ToLower();
-        return await _db.Products
-            .Where(p => p.Nome.ToLower().Contains(q))
+        return string.IsNullOrWhiteSpace(query)
+            ? [ ]
+            : await _db.Products
+            .Where(p => p.Nome.ToLower().Contains(query.ToLower()))
             .ToListAsync();
     }
 

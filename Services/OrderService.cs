@@ -46,10 +46,23 @@ public class OrderService
         decimal total = 0;
         foreach (var item in items)
         {
-            item.LineTotal = (item.UnitPrice * item.Quantity) - item.Discount;
+            item.LineTotal = Math.Max(0, (item.UnitPrice * item.Quantity) - item.Discount);
             total += item.LineTotal;
         }
-        order.Totale = total * 1.22m;
+
+        order.Totale = PricingHelper.AddVat(total);
+
+        var productIds = items.Select(i => i.ProductId).ToList();
+        var productMap = await _db.Products
+            .Where(p => productIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id);
+        foreach (var item in items)
+        {
+            if (productMap.TryGetValue(item.ProductId, out var product))
+            {
+                product.Stock = Math.Max(0, product.Stock - item.Quantity);
+            }
+        }
 
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
@@ -59,14 +72,20 @@ public class OrderService
     public async Task<bool> CancelOrder(int orderId)
     {
         var order = await _db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == orderId);
-        if (order == null) return false;
+        if (order == null || order.Stato == "Consegnato")
+        {
+            return false;
+        }
 
+        var cancelIds = order.Items.Select(i => i.ProductId).ToList();
+        var cancelMap = await _db.Products
+            .Where(p => cancelIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id);
         foreach (var item in order.Items)
         {
-            var product = await _db.Products.FindAsync(item.ProductId);
-            if (product != null)
+            if (cancelMap.TryGetValue(item.ProductId, out var product))
             {
-                product.Stock -= item.Quantity;
+                product.Stock += item.Quantity;
             }
         }
 
@@ -78,18 +97,21 @@ public class OrderService
     public async Task<bool> MarkAsShipped(int orderId)
     {
         var order = await _db.Orders.FindAsync(orderId);
-        if (order == null) return false;
+        if (order == null || order.Stato == "Annullato")
+        {
+            return false;
+        }
+
         order.Stato = "Spedito";
         order.DataSpedizione = DateTime.Now;
         return await _db.SaveChangesAsync() > 0;
     }
 
-    public List<Order> GetOrdersByCustomer(int customerId)
+    public async Task<List<Order>> GetOrdersByCustomer(int customerId)
     {
-        return _db.Orders
+        return await _db.Orders
             .Where(o => o.CustomerId == customerId)
             .Include(o => o.Items)
-            .ToListAsync()
-            .Result;
+            .ToListAsync();
     }
 }

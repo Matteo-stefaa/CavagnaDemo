@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sqlite",
+        "C:/DotNetJob/zz/Corso claude code/CavagnaDemo/cavagna.db"
+      ]
+    }
+  }
+}

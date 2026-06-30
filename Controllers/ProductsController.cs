@@ -1,4 +1,3 @@
-using CavagnaDemo.Models;
 using CavagnaDemo.Models.ViewModels;
 using CavagnaDemo.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +41,6 @@ public class ProductsController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var p = await _service.GetByIdAsync(id);
-        if (p == null) return NotFound();
-        return View(p);
+        return p == null ? NotFound() : View(p);
     }
 }
